@@ -4,6 +4,11 @@ on:
   push:
   workflow_dispatch:
 
+env:
+  APP_NAME: "qanSpam SMS"
+  BUNDLE_ID: "com.mqandzvcl.spamsms"
+  APP_VERSION: "2.9"
+
 jobs:
   build:
     runs-on: macos-15-intel
@@ -18,20 +23,45 @@ jobs:
             -target "xcodeapptesst" \
             -configuration Release \
             -sdk iphoneos \
+            PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            MARKETING_VERSION="$APP_VERSION" \
+            CURRENT_PROJECT_VERSION="$APP_VERSION" \
             CONFIGURATION_BUILD_DIR="$PWD/build_out" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
+
+      - name: Patch App Name, Bundle ID & Version
+        run: |
+          APP_PATH=$(find "$PWD/build_out" -maxdepth 1 -name "*.app" | head -n 1)
+          PLIST="$APP_PATH/Info.plist"
+
+          plutil -replace CFBundleDisplayName -string "$APP_NAME" "$PLIST"
+          plutil -replace CFBundleName -string "$APP_NAME" "$PLIST"
+          plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$PLIST"
+          plutil -replace CFBundleShortVersionString -string "$APP_VERSION" "$PLIST"
+          plutil -replace CFBundleVersion -string "$APP_VERSION" "$PLIST"
+
+          for strfile in "$APP_PATH"/*.lproj/InfoPlist.strings; do
+            if [ -f "$strfile" ]; then
+              plutil -convert xml1 "$strfile" 2>/dev/null || true
+              plutil -remove CFBundleDisplayName "$strfile" 2>/dev/null || true
+              plutil -remove CFBundleName "$strfile" 2>/dev/null || true
+            fi
+          done
+
+          echo "=== Thong tin app sau khi patch ==="
+          plutil -p "$PLIST" | grep -E "CFBundleDisplayName|CFBundleName|CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion" || true
 
       - name: Package IPA
         run: |
           mkdir -p Payload
           APP_PATH=$(find "$PWD/build_out" -maxdepth 1 -name "*.app" | head -n 1)
           cp -r "$APP_PATH" Payload/
-          zip -r "App-Spam-OTP.ipa" Payload
+          zip -r "qanSpamSMS-v${APP_VERSION}.ipa" Payload
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: App-Spam-OTP-IPA
-          path: App-Spam-OTP.ipa
+          name: qanSpamSMS-IPA
+          path: qanSpamSMS-v*.ipa
