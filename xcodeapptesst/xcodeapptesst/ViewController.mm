@@ -92,6 +92,12 @@ static NSString * const kAdminBlockSalt = @"d43f0e4d8a6a2d27133b4491e409f4b2";
     self.bokehView.userInteractionEnabled = NO;
     [self.view addSubview:self.bokehView];
 
+    // 2b. Tuyet roi nhe phia sau giao dien (khong che chu, khong chan cam ung)
+    self.snowView = [[UIView alloc] initWithFrame:self.view.bounds];
+    self.snowView.userInteractionEnabled = NO;
+    [self.view addSubview:self.snowView];
+    [self setupSnowfall];
+
     // 3. ScrollView de dam bao khong cat / chong lan tren moi kich thuoc man hinh
     self.scrollView = [[UIScrollView alloc] initWithFrame:self.view.bounds];
     self.scrollView.showsVerticalScrollIndicator = NO;
@@ -233,7 +239,7 @@ static NSString * const kAdminBlockSalt = @"d43f0e4d8a6a2d27133b4491e409f4b2";
                                                                             NSForegroundColorAttributeName: RGBColor(255, 242, 238, 0.96),
                                                                             NSParagraphStyleAttributeName: para
                                                                         }]];
-    [headerAttr appendAttributedString:[[NSAttributedString alloc] initWithString:@"Lưu ý: làm gì cũng phải có chừng mực đừng có được đà mà lấn tới cứ spam mãi sẽ khiến người khác khó chịu nhé mọi người, troll vui vui thì được chứ đến lúc dỗi quay sang đấm nhau ad không chịu trách nhiệm đâu-))"
+    [headerAttr appendAttributedString:[[NSAttributedString alloc] initWithString:@"Lưu ý: App được admin share free nên nếu bạn phải mua nó có nghĩa bạn đã bị lừa."
                                                                         attributes:@{
                                                                             NSFontAttributeName: [UIFont systemFontOfSize:12.2 weight:UIFontWeightRegular],
                                                                             NSForegroundColorAttributeName: RGBColor(242, 212, 212, 0.92),
@@ -353,12 +359,6 @@ static NSString * const kAdminBlockSalt = @"d43f0e4d8a6a2d27133b4491e409f4b2";
     self.footerLabel.textColor = RGBColor(255, 235, 165, 1.0);
     self.footerLabel.userInteractionEnabled = NO;
     [self.footerPillView addSubview:self.footerLabel];
-
-    // 11. Tuyet roi that toan man hinh (khong chan cam ung)
-    self.snowView = [[UIView alloc] initWithFrame:self.view.bounds];
-    self.snowView.userInteractionEnabled = NO;
-    [self.view addSubview:self.snowView];
-    [self setupSnowfall];
 
     [self startTitleGlowAnimation];
 
@@ -647,59 +647,66 @@ static NSString * const kAdminBlockSalt = @"d43f0e4d8a6a2d27133b4491e409f4b2";
 }
 
 - (void)setupSnowfall {
+    CGFloat screenScale = [UIScreen mainScreen].scale;
     self.snowEmitter = [CAEmitterLayer layer];
     self.snowEmitter.emitterPosition = CGPointMake(self.view.bounds.size.width / 2.0, -20.0);
-    self.snowEmitter.emitterSize = CGSizeMake(self.view.bounds.size.width * 1.25, 1.0);
+    self.snowEmitter.emitterSize = CGSizeMake(self.view.bounds.size.width * 1.15, 1.0);
     self.snowEmitter.emitterShape = kCAEmitterLayerLine;
 
+    // Hat tuyet nho li ti, thua va nhe mat
     CAEmitterCell *smallDot = [CAEmitterCell emitterCell];
-    smallDot.contents = (__bridge id)[self snowDotImageWithSize:12].CGImage;
-    smallDot.birthRate = 18.0;
-    smallDot.lifetime = 16.0;
-    smallDot.velocity = 34.0;
-    smallDot.velocityRange = 18.0;
-    smallDot.yAcceleration = 6.0;
-    smallDot.xAcceleration = 4.0;
+    smallDot.contents = (__bridge id)[self snowDotImageWithSize:8].CGImage;
+    smallDot.contentsScale = screenScale;
+    smallDot.birthRate = 5.0;
+    smallDot.lifetime = 15.0;
+    smallDot.velocity = 28.0;
+    smallDot.velocityRange = 14.0;
+    smallDot.yAcceleration = 5.0;
+    smallDot.xAcceleration = 3.0;
     smallDot.emissionLongitude = M_PI;
-    smallDot.emissionRange = 0.25;
-    smallDot.scale = 0.48;
-    smallDot.scaleRange = 0.24;
+    smallDot.emissionRange = 0.22;
+    smallDot.scale = 0.45;
+    smallDot.scaleRange = 0.20;
     smallDot.alphaSpeed = -0.04;
-    smallDot.alphaRange = 0.35;
+    smallDot.alphaRange = 0.30;
 
+    // Hat tuyet vua mem mai
     CAEmitterCell *medDot = [CAEmitterCell emitterCell];
-    medDot.contents = (__bridge id)[self snowDotImageWithSize:16].CGImage;
-    medDot.birthRate = 9.0;
-    medDot.lifetime = 12.0;
-    medDot.velocity = 54.0;
-    medDot.velocityRange = 22.0;
-    medDot.yAcceleration = 10.0;
-    medDot.xAcceleration = -5.0;
+    medDot.contents = (__bridge id)[self snowDotImageWithSize:10].CGImage;
+    medDot.contentsScale = screenScale;
+    medDot.birthRate = 2.2;
+    medDot.lifetime = 13.0;
+    medDot.velocity = 42.0;
+    medDot.velocityRange = 16.0;
+    medDot.yAcceleration = 7.0;
+    medDot.xAcceleration = -4.0;
     medDot.emissionLongitude = M_PI;
-    medDot.emissionRange = 0.30;
+    medDot.emissionRange = 0.25;
     medDot.scale = 0.55;
-    medDot.scaleRange = 0.22;
-    medDot.alphaSpeed = -0.05;
+    medDot.scaleRange = 0.18;
+    medDot.alphaSpeed = -0.04;
 
+    // Bong tuyet 6 canh nho, sac net, roi thua
     CAEmitterCell *flake = [CAEmitterCell emitterCell];
-    flake.contents = (__bridge id)[self snowflakeImageWithSize:24].CGImage;
-    flake.birthRate = 3.2;
+    flake.contents = (__bridge id)[self snowflakeImageWithSize:16].CGImage;
+    flake.contentsScale = screenScale;
+    flake.birthRate = 0.9;
     flake.lifetime = 14.0;
-    flake.velocity = 44.0;
-    flake.velocityRange = 16.0;
-    flake.yAcceleration = 8.0;
-    flake.xAcceleration = 6.0;
+    flake.velocity = 36.0;
+    flake.velocityRange = 14.0;
+    flake.yAcceleration = 6.0;
+    flake.xAcceleration = 4.0;
     flake.emissionLongitude = M_PI;
-    flake.emissionRange = 0.35;
-    flake.spin = 0.55;
-    flake.spinRange = 0.90;
-    flake.scale = 0.58;
-    flake.scaleRange = 0.28;
+    flake.emissionRange = 0.30;
+    flake.spin = 0.45;
+    flake.spinRange = 0.70;
+    flake.scale = 0.65;
+    flake.scaleRange = 0.22;
     flake.alphaRange = 0.25;
     flake.alphaSpeed = -0.04;
 
     self.snowEmitter.emitterCells = @[smallDot, medDot, flake];
-    self.snowEmitter.opacity = 0.72;
+    self.snowEmitter.opacity = 0.68;
     [self.snowView.layer addSublayer:self.snowEmitter];
 }
 
