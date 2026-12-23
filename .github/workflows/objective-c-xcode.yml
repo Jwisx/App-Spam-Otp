@@ -11,7 +11,7 @@ env:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15intel
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
