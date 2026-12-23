@@ -11,10 +11,27 @@ env:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Auto-resize AppIcon to 1024x1024
+        run: |
+          ICON_DIR="xcodeapptesst/xcodeapptesst/Assets.xcassets/AppIcon.appiconset"
+          if [ -d "$ICON_DIR" ]; then
+            shopt -s nullglob
+            for img in "$ICON_DIR"/*.png "$ICON_DIR"/*.PNG; do
+              echo "Resizing PNG icon: $img -> 1024x1024"
+              sips -s format png -z 1024 1024 "$img" --out "$img"
+              sips -g pixelWidth -g pixelHeight "$img"
+            done
+            for img in "$ICON_DIR"/*.jpg "$ICON_DIR"/*.jpeg "$ICON_DIR"/*.JPG "$ICON_DIR"/*.JPEG; do
+              echo "Resizing JPG icon: $img -> 1024x1024"
+              sips -z 1024 1024 "$img" --out "$img"
+              sips -g pixelWidth -g pixelHeight "$img"
+            done
+          fi
 
       - name: Build Unsigned App
         run: |
